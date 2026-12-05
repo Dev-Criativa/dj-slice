@@ -744,3 +744,5 @@ button.active{outline-color:var(--acid)}
 }
 @media(min-width:701px){.room-screen.moment-m2 h1{font-size:min(6.77vw,12vh);max-width:58.3vw}}
 .room-screen.moment-m2 #primary-panel .room-poll-meta strong{max-height:2.3em}
+/* Avisos do Farma Aura com a mesma letra do aviso de voto (Space Grotesk Bold 20, maiúsculas) */
+.mobile #aura-status{padding:10px 12px;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
