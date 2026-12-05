@@ -237,7 +237,7 @@ function renderAura(myMessage, banned) {
   }
   const locked = st === 'pending' || auraBanned;
   const unban = !auraBanned && auraUnbanned && st !== 'pending' && st !== 'published';
-  const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : unban ? 'A TUA AURA VOLTOU! FOSTE DESBANID@!' : (AURA_TEXT[st] || auraNotice);
+  const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : unban ? 'A TUA AURA VOLTOU !\nFOSTE DESBANIDO.' : (AURA_TEXT[st] || auraNotice);
   status.textContent = text;
   status.hidden = !text;
   status.classList.toggle('aura-ok', st === 'published');

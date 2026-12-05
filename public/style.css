@@ -749,4 +749,4 @@ button.active{outline-color:var(--acid)}
 .mobile #aura-status.aura-ok,.mobile #aura-status.aura-no{padding:10px 12px;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
 .mobile #aura-status.aura-no{background:#c52d4b;border:1px solid rgba(240,201,120,.6);color:#f0c978}
 /* Aura de volta (desbanido): azul vivo com letras douradas */
-.mobile #aura-status.aura-back{padding:10px 12px;background:linear-gradient(120deg,#0f2f8f 0%,#123a9e 55%,#0b8f9a 100%);border:1px solid #2ee6d6;box-shadow:inset 3px 0 0 #2ee6d6;color:#f0c978;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
+.mobile #aura-status.aura-back{white-space:pre-line;padding:10px 12px;background:linear-gradient(120deg,#0f2f8f 0%,#123a9e 55%,#0b8f9a 100%);border:1px solid #2ee6d6;box-shadow:inset 3px 0 0 #2ee6d6;color:#f0c978;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
