@@ -769,3 +769,5 @@ button.active{outline-color:var(--acid)}
 .room-screen .room-message>span{display:block}
 .room-screen .room-message-text{color:var(--fg)}
 .room-screen .room-message[hidden]{display:none}
+/* Style Wars: "PODES VOTAR DE NOVO DAQUI A 5 MIN." numa só linha (letra ajustada à largura do telemóvel) */
+.mobile .block-poll .vote-cooldown:not(#aura-status){font-size:min(20px,calc(6.1vw - 6.5px))}

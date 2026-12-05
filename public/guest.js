@@ -2,7 +2,7 @@ let renderedMoment = null;
 
 // Contagens decrescentes: elementos com data-until (hora em ms) e data-tpl ("... {t} ...").
 // Acima de 1 minuto mostra minutos; abaixo, os segundos que faltam.
-function waitText(seconds) { return seconds >= 60 ? Math.round(seconds / 60) + ' MIN' : seconds + ' S'; }
+function waitText(seconds) { return seconds >= 60 ? Math.round(seconds / 60) + '\u00a0MIN' : seconds + '\u00a0S'; }
 function paintCountdown(el) {
   const left = Math.max(0, Math.ceil((Number(el.dataset.until) - Date.now()) / 1000));
   el.textContent = el.dataset.tpl.replace('{t}', waitText(left));
