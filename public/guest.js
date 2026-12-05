@@ -219,20 +219,32 @@ const AURA_TEXT = {
   hidden: 'A TUA AURA FOI NEGADA. FARMA ALGO MELHOR.',
   published: 'A TUA AURA FOI FARMADA. TODOS VÃO SABER!!'
 };
-let auraNotice = '', auraBanned = false;
+let auraNotice = '', auraBanned = false, auraUnbanned = false;
+const UNBAN_KEY = 'ee-aura-ban-' + CODE;
 function renderAura(myMessage, banned) {
   const status = document.querySelector('#aura-status');
   if (!status) return;
   const st = myMessage?.status;
   if (st === 'deleted') { try { localStorage.removeItem(AURA_KEY); } catch {} }
-  if (banned !== undefined) auraBanned = !!banned;
+  if (banned !== undefined) {
+    auraBanned = !!banned;
+    // Lembra-se do ban (mesmo com a página recarregada) para avisar quando for levantado.
+    try {
+      if (auraBanned) { localStorage.setItem(UNBAN_KEY, 'banned'); auraUnbanned = false; }
+      else if (localStorage.getItem(UNBAN_KEY) === 'banned') { localStorage.setItem(UNBAN_KEY, 'unbanned'); auraUnbanned = true; }
+      else if (localStorage.getItem(UNBAN_KEY) === 'unbanned') auraUnbanned = true;
+    } catch {}
+  }
   const locked = st === 'pending' || auraBanned;
-  const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : (AURA_TEXT[st] || auraNotice);
+  const unban = !auraBanned && auraUnbanned && st !== 'pending' && st !== 'published';
+  const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : unban ? 'A TUA AURA VOLTOU! FOSTE DESBANID@!' : (AURA_TEXT[st] || auraNotice);
   status.textContent = text;
   status.hidden = !text;
   status.classList.toggle('aura-ok', st === 'published');
   status.classList.toggle('aura-no', auraBanned || st === 'rejected' || st === 'hidden');
   status.classList.toggle('aura-ban', auraBanned);
+  status.classList.toggle('aura-back', unban);
+  if (unban) status.classList.remove('aura-no', 'aura-ok');
   if (auraBanned) status.classList.remove('aura-ok');
   ['#name', '#msg', '#send'].forEach(sel => { const el = document.querySelector(sel); if (el) el.disabled = locked; });
 }
@@ -249,6 +261,7 @@ function bindMessage() {
       try { if (r.id) localStorage.setItem(AURA_KEY, String(r.id)); if (name) localStorage.setItem('ee-name', name); } catch {}
       document.querySelector('#msg').value = '';
       auraNotice = '';
+      auraUnbanned = false; try { localStorage.removeItem(UNBAN_KEY); } catch {}
       renderAura({id: r.id, status: 'pending'});
     } catch (error) {
       if (error.code === 'BANNED') { renderAura(null, true); return; }

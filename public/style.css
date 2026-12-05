@@ -748,3 +748,5 @@ button.active{outline-color:var(--acid)}
    "negada" e "banid@" com o mesmo esquema do aviso de restrição de voto */
 .mobile #aura-status.aura-ok,.mobile #aura-status.aura-no{padding:10px 12px;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
 .mobile #aura-status.aura-no{background:#c52d4b;border:1px solid rgba(240,201,120,.6);color:#f0c978}
+/* Aura de volta (desbanido): azul vivo com letras douradas */
+.mobile #aura-status.aura-back{padding:10px 12px;background:#1f5eff;border:1px solid #f0c978;color:#f0c978;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
