@@ -27,7 +27,7 @@ function renderMusicStatus(voting) {
   const status = document.querySelector('#music-vote-status');
   if (!status) return;
   const wait = Number(voting?.musicRetryAfterSeconds) || 0;
-  if (wait > 0) setCountdown(status, wait, 'ESCOLHA REGISTADA!\nPODES VOTAR OU SUGERIR DE NOVO DAQUI A {t}.');
+  if (wait > 0) setCountdown(status, wait, 'ESCOLHA REGISTADA!\nPODES VOTAR OU SUGERIR\nDE NOVO DAQUI A {t}.');
   else { delete status.dataset.until; status.textContent = ''; }
   status.hidden = !(wait > 0);
   const input = document.querySelector('#q');
@@ -35,7 +35,7 @@ function renderMusicStatus(voting) {
     const locked = wait > 0;
     if (input.disabled !== locked) {
       input.disabled = locked;
-      input.placeholder = locked ? 'Pesquisa disponível quando o tempo acabar' : 'Pesquisa aqui por música ou artista';
+      input.placeholder = locked ? 'Aguarda o fim da contagem' : 'Pesquisa aqui por música ou artista';
       document.querySelectorAll('#results button, #suggestions button').forEach(b => { if (!b.classList.contains('selected')) b.disabled = locked; });
     }
   }
