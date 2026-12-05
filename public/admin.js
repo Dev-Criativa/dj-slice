@@ -358,6 +358,30 @@ async function renderStats(st) {
 
 // ---------- Mensagens ----------
 let manageFilter = 'all';
+// Anti-spam: minutos que cada telemóvel espera entre mensagens (0 = sem espera).
+function coolLabel(m) { return m ? m + (m === 1 ? ' minuto' : ' minutos') : 'Sem espera'; }
+function cooldownCard(m) {
+  return `<section class="adm-card adm-span adm-cool">
+    <header class="adm-card-head"><h2>Espera entre mensagens</h2>
+      <small>Anti-spam: depois de enviar, cada telemóvel espera este tempo até poder mandar outra mensagem. Aplica-se logo a todos.</small></header>
+    <div class="adm-cool-row">
+      <input type="range" id="cool-range" min="0" max="10" step="1" value="${m}" aria-label="Minutos de espera entre mensagens">
+      <strong id="cool-value" class="${m ? 'on' : ''}">${coolLabel(m)}</strong>
+    </div>
+    <div class="adm-cool-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+  </section>`;
+}
+function bindCooldown() {
+  const card = root.querySelector('.adm-cool'), range = root.querySelector('#cool-range'), out = root.querySelector('#cool-value');
+  if (!range) return;
+  range.oninput = () => { card.classList.add('adm-editing'); const m = Number(range.value); out.textContent = coolLabel(m); out.classList.toggle('on', m > 0); };
+  range.onchange = async () => {
+    const m = Number(range.value);
+    try { await a('message-cooldown', {method: 'POST', body: JSON.stringify({minutes: m})}); toast(m ? 'Espera entre mensagens: ' + coolLabel(m) + '.' : 'Espera entre mensagens desligada.', 'ok'); }
+    catch (e) { toast(e.message, 'err'); }
+    card.classList.remove('adm-editing');
+  };
+}
 async function renderMessages(sub, quiet) {
   if (!quiet) root.innerHTML = `<section class="adm-card adm-span"><p class="adm-muted">A carregar…</p></section>`;
   let data;
@@ -367,7 +391,10 @@ async function renderMessages(sub, quiet) {
   let list = pending ? (data.pending || []) : (data.messages || []);
   if (!pending && manageFilter !== 'all') list = list.filter(m => manageFilter === 'removed' ? (m.status === 'rejected' || m.status === 'hidden') : m.status === manageFilter);
   const filters = pending ? '' : `<div class="adm-chips">${[['all', 'TODAS'], ['published', 'PUBLICADAS'], ['pending', 'POR APROVAR'], ['removed', 'REJEITADAS / RETIRADAS']].map(([id, l]) => `<button class="adm-chip${manageFilter === id ? ' active' : ''}" data-filter="${id}">${l}</button>`).join('')}</div>`;
+  let coolMin = 0; try { coolMin = Number((await api('state')).voting?.messageCooldownMinutes) || 0; } catch {}
+  if (document.querySelector('.adm-cool.adm-editing')) return; // não interrompe quem está a mexer no slider
   root.innerHTML = `
+    ${cooldownCard(coolMin)}
     <section class="adm-card adm-span">
       <header class="adm-card-head"><h2>${pending ? 'Por aprovar' : 'Gestão de mensagens'}</h2>
         <small>${pending ? 'Aprova ou rejeita antes de aparecerem no projector. Actualiza sozinho.' : 'Publica, retira, edita, elimina ou bane o telemóvel que enviou.'}</small></header>
@@ -375,6 +402,7 @@ async function renderMessages(sub, quiet) {
       <div class="adm-list" id="messages">${list.map(messageItem).join('') || `<p class="adm-empty">${pending ? 'Nada por aprovar. 🎉' : 'Não há mensagens nesta lista.'}</p>`}</div>
     </section>`;
   root.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { manageFilter = b.dataset.filter; renderMessages(sub); });
+  bindCooldown();
   const find = id => list.find(m => String(m.id) === String(id));
   root.querySelectorAll('[data-publish]').forEach(b => b.onclick = () => updateMessage(b.dataset.publish, {status: 'published'}, 'Publicada.'));
   root.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => updateMessage(b.dataset.hide, {status: 'hidden'}, 'Retirada da projecção.'));

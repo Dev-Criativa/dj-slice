@@ -232,3 +232,11 @@ body:has(.adm){background:var(--adm-ink)}
 /* M2: textos das opções podem ocupar mais de uma linha (ao contrário das músicas do M1) */
 #poll-results .adm-result-line span,#sum-poll .adm-result-line span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 #poll-results .adm-result-line,#sum-poll .adm-result-line{align-items:start}
+/* Espera entre mensagens (anti-spam) */
+.adm-cool{margin-bottom:18px}
+.adm-cool-row{display:flex;align-items:center;gap:18px}
+.adm-cool-row input[type=range]{flex:1;min-width:0;margin:0;padding:0;height:28px;background:transparent;border:0;accent-color:var(--adm-gold)}
+.adm-cool-row strong{width:150px;flex:none;text-align:right;font:700 18px 'Space Grotesk';letter-spacing:-.03em;color:var(--adm-muted)}
+.adm-cool-row strong.on{color:var(--adm-gold)}
+.adm-cool-scale{display:flex;justify-content:space-between;margin:4px 168px 0 0;padding:0 5px;font:11px 'DM Mono';color:var(--adm-muted)}
+@media(max-width:600px){.adm-cool-row strong{width:104px;font-size:15px}.adm-cool-scale{margin-right:122px}}

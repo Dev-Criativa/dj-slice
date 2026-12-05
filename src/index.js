@@ -81,6 +81,12 @@ async function tidalSuggestions(env,q){
  if(!response.ok)return [];
  return (payload.data||[]).slice(0,5).map(x=>x.attributes?.query||x.attributes?.text||x.id||"").filter(Boolean);
 }
+async function messageCooldownRemaining(env,e,key){
+ // Espera entre mensagens do mesmo telemóvel, definida pelo admin (events.message_cooldown_minutes).
+ const mins=Math.max(0,Math.min(10,Number(e.message_cooldown_minutes)||0));
+ if(!mins||!key)return 0;
+ try{const row=await env.DB.prepare("SELECT CAST((julianday(created_at)+?/1440.0-julianday('now'))*86400 AS INTEGER)+1 AS seconds FROM messages WHERE event_id=? AND voter_key=? ORDER BY id DESC LIMIT 1").bind(mins,e.id,key).first();return Math.max(0,Number(row?.seconds)||0)}catch{return 0}
+}
 async function cooldownRemaining(env,eventId,key,scope){
  const row=await env.DB.prepare("SELECT CAST((julianday(voted_at)+5.0/1440-julianday('now'))*86400 AS INTEGER)+1 AS seconds FROM voting_cooldowns WHERE event_id=? AND voter_key=? AND scope=?").bind(eventId,key,scope).first();
  return Math.max(0,Number(row?.seconds)||0);
@@ -142,12 +148,13 @@ async function state(env,e,key,msgId=0){
   poll?env.DB.prepare("SELECT option_id FROM poll_votes WHERE poll_id=? AND voter_key=?").bind(poll.id,key).first():Promise.resolve(null)
  ]);
  const banned=await isBanned(env,e.id,key);
+ const messageCooldown=await messageCooldownRemaining(env,e,key);
  // Desbanido: ban levantado e ainda não enviou nenhuma mensagem depois disso.
  let unbanned=false;
  if(!banned&&key){try{unbanned=!!(await env.DB.prepare("SELECT 1 AS u FROM unbans u WHERE u.event_id=? AND u.voter_key=? AND NOT EXISTS(SELECT 1 FROM messages m WHERE m.event_id=u.event_id AND m.voter_key=u.voter_key AND m.created_at>=u.created_at)").bind(e.id,key).first())}catch{}}
  const playing=await nowPlaying(env,e.id);
  const mine=msgId>0?await env.DB.prepare("SELECT id,status FROM messages WHERE id=? AND event_id=?").bind(msgId,e.id).first():null;
- return {event:{code:e.code,title:env.EVENT_TITLE||e.title,activeMoment:e.active_moment,momentSince:e.moment_since?String(e.moment_since).replace(" ","T")+"Z":null},messages:msgs.results,tracks:tracks.results,poll:poll?{...poll,options:opts.results}:null,voting:{styleWarsRetryAfterSeconds:styleCooldown,musicRetryAfterSeconds:musicCooldown,myStyleWarsOptionId:myVote?.option_id??null},nowPlaying:playing,banned,unbanned,myMessage:msgId>0?(mine?{id:mine.id,status:mine.status}:{id:msgId,status:'deleted'}):null};
+ return {event:{code:e.code,title:env.EVENT_TITLE||e.title,activeMoment:e.active_moment,momentSince:e.moment_since?String(e.moment_since).replace(" ","T")+"Z":null},messages:msgs.results,tracks:tracks.results,poll:poll?{...poll,options:opts.results}:null,voting:{styleWarsRetryAfterSeconds:styleCooldown,musicRetryAfterSeconds:musicCooldown,messageRetryAfterSeconds:messageCooldown,messageCooldownMinutes:Math.max(0,Math.min(10,Number(e.message_cooldown_minutes)||0)),myStyleWarsOptionId:myVote?.option_id??null},nowPlaying:playing,banned,unbanned,myMessage:msgId>0?(mine?{id:mine.id,status:mine.status}:{id:msgId,status:'deleted'}):null};
 }
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
@@ -170,9 +177,11 @@ export default {async fetch(req,env,ctx){
  const a=m[2],key=req.headers.get("x-voter-key")||"";
  if(a==="state"&&req.method==="GET")return J(await state(env,e,key,Number(u.searchParams.get("msg"))||0));
  if(a==="message"&&req.method==="POST"){if(!await withinLimit(env.MESSAGE_LIMITER,key))return tooFast("ESTÁS A ENVIAR MENSAGENS DEPRESSA DEMAIS. TENTA DAQUI A UM MINUTO.");const b=await req.json(),msg=clean(b.message);if(msg.length<2)return J({error:"Mensagem demasiado curta"},400);if(await isBanned(env,e.id,key))return J({error:BAN_TEXT,code:"BANNED"},403);
+ const wait=await messageCooldownRemaining(env,e,key);
+ if(wait>0)return J({error:"AGUARDA PARA ENVIARES OUTRA MENSAGEM.",code:"MESSAGE_COOLDOWN",retryAfterSeconds:wait},429);
  let ins;try{ins=await env.DB.prepare("INSERT INTO messages(event_id,guest_name,body,voter_key) VALUES(?,?,?,?) RETURNING id").bind(e.id,clean(b.name,40)||"Guest",msg,key||null).first()}
  catch{ins=await env.DB.prepare("INSERT INTO messages(event_id,guest_name,body) VALUES(?,?,?) RETURNING id").bind(e.id,clean(b.name,40)||"Guest",msg).first()}
- return J({ok:true,moderated:true,id:ins?.id??null})}
+ return J({ok:true,moderated:true,id:ins?.id??null,waitSeconds:Math.max(0,Math.min(10,Number(e.message_cooldown_minutes)||0))*60})}
  if(a==="poll/vote"&&req.method==="POST"){
   if(!key)return J({error:"Voter key em falta"},400);
   if(e.active_moment!=="m2")return J({error:"Poll fechada"},409);
@@ -260,6 +269,13 @@ export default {async fetch(req,env,ctx){
    const banned=new Set(bans.map(b=>b.voter_key));
    const decorate=list=>list.map(m=>({...m,canBan:!!keys[m.id],banned:!!keys[m.id]&&banned.has(keys[m.id])}));
    return J({pending:decorate(pending.results),messages:decorate(all.results),bans:bans.map(b=>({id:b.voter_key,guest_name:b.guest_name,created_at:b.created_at}))});
+ }
+ if(a==="message-cooldown"&&req.method==="POST"){
+   const b=await req.json().catch(()=>({}));const mins=Number(b.minutes);
+   if(!Number.isInteger(mins)||mins<0||mins>10)return J({error:"Escolhe entre 0 e 10 minutos."},400);
+   try{await env.DB.prepare("UPDATE events SET message_cooldown_minutes=? WHERE id=?").bind(mins,e.id).run()}
+   catch{return J({error:"Espera entre mensagens indisponível: falta aplicar a migração 0009."},409)}
+   return J({ok:true,minutes:mins});
  }
  if(a==="dj-pin"&&req.method==="GET"){
    try{const r=await env.DB.prepare("SELECT updated_at FROM dj_access WHERE event_id=?").bind(e.id).first();return J({set:!!r,updatedAt:r?.updated_at||null,envPin:!!env.DJ_PIN})}
