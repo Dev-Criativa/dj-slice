@@ -16,7 +16,7 @@ function renderMusicStatus(voting) {
     const locked = wait > 0;
     if (input.disabled !== locked) {
       input.disabled = locked;
-      input.placeholder = locked ? 'Pesquisa disponível quando o tempo acabar' : 'Pesquisa por música ou artista';
+      input.placeholder = locked ? 'Pesquisa disponível quando o tempo acabar' : 'Pesquisa aqui por música ou artista';
       document.querySelectorAll('#results button, #suggestions button').forEach(b => { if (!b.classList.contains('selected')) b.disabled = locked; });
     }
   }
@@ -25,7 +25,7 @@ function renderPoll(poll, voting) {
   const question = document.querySelector('#poll-question');
   const options = document.querySelector('#poll-options');
   if (!question || !options) return;
-  question.textContent = poll?.question || 'A votação ainda não está disponível.';
+  question.textContent = poll?.options?.length ? 'Vota no estilo de música que queres ouvir.' : 'A votação ainda não está disponível.';
   const items = [...(poll?.options || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
   const remaining = Number(voting?.styleWarsRetryAfterSeconds) || 0;
   const myOption = voting?.myStyleWarsOptionId == null ? null : String(voting.myStyleWarsOptionId);
@@ -116,17 +116,17 @@ async function draw() {
     document.querySelector('.mobile')?.classList.remove('m3-mode','m4-mode','pizza-mode');
 
     if (moment === 'm1') {
-      content.innerHTML = '<section class="guest-block block-suggest"><h2>Sugere uma música</h2><p id="music-vote-status" class="vote-cooldown" role="status" hidden></p><div class="track-search"><input id="q" autocomplete="off" placeholder="Pesquisa por música ou artista"><div id="suggestions" class="track-suggestions"></div><div id="results" class="track-results"></div></div></section>'
+      content.innerHTML = '<section class="guest-block block-suggest"><h2>Sugere<br>uma<br>música</h2><p id="music-vote-status" class="vote-cooldown" role="status" hidden></p><div class="track-search"><input id="q" autocomplete="off" placeholder="Pesquisa aqui por música ou artista"><div id="suggestions" class="track-suggestions"></div><div id="results" class="track-results"></div></div></section>'
         + '<section class="guest-block block-vote"><h2>Vota nas que já estão na lista</h2><p id="guest-now" class="guest-now" hidden></p><div id="top-tracks" class="track-results"></div></section>'
-        + '<section class="guest-block block-aura"><h2>Farmador de Aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
+        + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
       renderMusicStatus(d.voting);
       renderTopTracks(d.tracks, d.voting);
       bindTrackSearch();
       bindMessage();
       renderAura(d.myMessage, d.banned);
     } else if (moment === 'm2') {
-      content.innerHTML = '<section class="guest-block block-poll"><h2 id="poll-question">A carregar votação…</h2><div id="poll-options"></div></section>'
-        + '<section class="guest-block block-aura"><h2>Farmador de Aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
+      content.innerHTML = '<section class="guest-block block-poll"><h2 id="poll-question">Vota no estilo de música que queres ouvir.</h2><div id="poll-options"></div></section>'
+        + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
       renderPoll(d.poll, d.voting);
       bindMessage();
       renderAura(d.myMessage, d.banned);
@@ -134,7 +134,7 @@ async function draw() {
       content.classList.add('m3-content');
       document.querySelector('.mobile')?.classList.add('m3-mode');
       content.innerHTML = '<h2 class="m3-headline"><span>MIDNIGHT</span><span>SLICE.</span></h2>'
-        + '<div class="m3-visual"><img src="/m3-pizza.webp" alt="Ilustração de uma mão a segurar uma fatia de pizza" onerror="this.parentNode.classList.add(\'is-missing\')"></div>'
+        + '<div class="m3-visual"><img src="/m3-pizza.webp?v=figma-2" alt="Ilustração de uma mão a segurar uma fatia de pizza" onerror="this.parentNode.classList.add(\'is-missing\')"></div>'
         + '<p class="m3-instruction">A PIZZA ESTÁ SERVIDA.<br>VAI BUSCAR A TUA FATIA.</p>'
         + '<button type="button" class="m3-button"><span class="m3-button-icon" aria-hidden="true">◢</span><span>COMO PEDIR A FATIA</span></button>'
         + '<div class="pizza-modal m3-modal" aria-hidden="true"><section class="pizza-modal-card" role="dialog" aria-modal="true" aria-labelledby="m3-modal-title">'
@@ -155,7 +155,7 @@ async function draw() {
       const invite = new URL('/guest', location.origin); invite.searchParams.set('event', CODE);
       content.innerHTML = '<h2 class="m3-headline"><span>ENTRA NA</span><span>FESTA.</span></h2>'
         + '<div class="m3-visual m5-qr-wrap"><div class="m5-qr" id="m5-qr" role="img" aria-label="Código QR para entrar na festa"></div></div>'
-        + '<p class="m3-instruction">MOSTRA ESTE QR A QUEM<br>QUISER ENTRAR E VOTAR.</p>';
+        + '<p class="m3-instruction">MOSTRA ESTE <em>QR</em> A QUEM<br>QUISER ENTRAR E VOTAR.</p>';
       if (window.QRCode) new QRCode(document.querySelector('#m5-qr'), {text: invite.href, width: 512, height: 512, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M});
     } else {
       content.innerHTML = '<div class="device-call"><p>A AGUARDAR O PRÓXIMO MOMENTO.</p></div>';

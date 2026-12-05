@@ -440,7 +440,7 @@ button.active{outline-color:var(--acid)}
  top:2.2vh;
  right:2.2vw;
  bottom:auto;
- transform:rotate(2deg) scale(1.3);
+ transform:rotate(2deg) scale(1.56); /* +20% (era 1.3) */
  transform-origin:top right;
  box-shadow:8px 10px 0 rgba(197,45,75,.78), 14px 17px 28px rgba(0,0,0,.48);
 }
@@ -449,7 +449,7 @@ button.active{outline-color:var(--acid)}
 @media(max-width:700px){
  .room-screen .join-qr.visible{
   top:1.5vh;right:2vw;bottom:auto;
-  transform:rotate(2deg) scale(1.18);
+  transform:rotate(2deg) scale(1.42); /* +20% (era 1.18) */
   box-shadow:6px 7px 0 rgba(197,45,75,.78), 10px 12px 20px rgba(0,0,0,.48);
  }
  .projector-qr img{width:72px!important;height:72px!important}
@@ -638,3 +638,109 @@ button.active{outline-color:var(--acid)}
 .mobile .block-aura #send{background:#25D366;color:#06231a}
 .mobile .block-aura #send:disabled{background:#1b5e3d;color:#9cc7ae}
 .mobile .block-aura textarea,.mobile .block-aura input{background:rgba(6,20,14,.75);border-color:rgba(37,211,102,.35)}
+@media(max-height:760px) and (min-width:701px){.room-screen .join-qr.visible{top:3.6vh!important}}
+
+/* Projector M2 (Style Wars) — design do Figma "Projector · M2 Style Wars" (1920×1080 → vw) */
+.room-screen:is(.moment-m1,.moment-m2) #body{text-transform:uppercase;font-family:'DM Mono';letter-spacing:.18em;font-size:clamp(14px,1.56vw,30px);margin-top:-.6vh}
+.room-screen:is(.moment-m1,.moment-m2) .room-dashboard{gap:2.5vw}
+.room-screen.moment-m2 #primary-panel{padding:3vh 2.1vw}
+.room-screen.moment-m2 #primary-panel>small{font-size:clamp(11px,.83vw,16px)}
+.room-screen.moment-m2 #primary-content{display:flex;flex-direction:column;gap:3.7vh}
+.room-screen.moment-m2 #primary-panel .room-poll-option{gap:10px;margin:0}
+.room-screen.moment-m2 #primary-panel .room-poll-meta{gap:2.5vw;align-items:flex-start;font-size:clamp(20px,2.5vw,48px);font-weight:500;letter-spacing:-.01em}
+.room-screen.moment-m2 #primary-panel .room-poll-meta strong{font-weight:500;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.room-screen.moment-m2 #primary-panel .room-poll-meta span{font-size:clamp(12px,1.25vw,24px);letter-spacing:.18em;flex:none;padding-top:.3em}
+.room-screen.moment-m2 #primary-panel .room-bar{height:clamp(8px,.73vw,14px);background:var(--line)}
+.room-screen.moment-m2 #primary-panel .room-bar i{background:linear-gradient(90deg,#c52d4b,#f0c978)}
+.room-screen:is(.moment-m1,.moment-m2) #messages-panel{border:clamp(4px,.52vw,10px) solid #25d366;padding:1vh 2.1vw 3vh}
+.room-screen:is(.moment-m1,.moment-m2) #messages-panel>small{color:#25d366;font-size:clamp(14px,1.67vw,32px);letter-spacing:.18em}
+.room-screen:is(.moment-m1,.moment-m2) #messages-content{gap:2vh}
+.room-screen:is(.moment-m1,.moment-m2) #messages-panel .room-message{font-size:clamp(15px,1.67vw,32px);font-weight:500;line-height:1.15;-webkit-line-clamp:3}
+.room-screen:is(.moment-m1,.moment-m2) #messages-panel .room-message span{font-size:clamp(10px,1.04vw,20px);color:#25d366;letter-spacing:.04em;margin-top:8px}
+@media(max-width:700px){
+ .room-screen.moment-m2 #primary-panel .room-poll-meta{font-size:clamp(14px,3vw,21px)}
+ .room-screen.moment-m2 #messages-panel .room-message{font-size:clamp(10px,1.9vw,14px)}
+}
+
+/* ===== Telemóvel M1/M2 — mockup Figma "Telemóvel · M1 Música" / "M2 Style Wars" ===== */
+.mobile{padding-top:24px}
+.mobile header{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid rgba(240,201,120,.35)}
+.mobile header b{font-size:24px;letter-spacing:-.045em;line-height:1.05}
+.mobile header small{font:500 11px 'DM Mono';letter-spacing:.18em;color:#f0c978}
+.mobile #title{font-size:54px;letter-spacing:-.06em;line-height:.85;margin:0 0 18px}
+.mobile #intro{font:500 11px/1.3 'DM Mono';letter-spacing:.18em;text-transform:uppercase;color:#f0c978;margin:0 0 18px}
+.mobile .guest-block{margin:0 0 18px;padding:20px 16px 18px;border-radius:0;border-width:1px;border-top-width:5px}
+.mobile .guest-block::before{font:500 11px/1.3 'DM Mono';letter-spacing:.18em;margin:0 0 12px}
+.mobile #content .guest-block>h2{font:700 26px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase;margin:0 0 12px}
+/* 01 · SUGERIR */
+.mobile .block-suggest{background:#111;border-color:#f0c978;border-top-color:#f0c978}
+.mobile .block-suggest::before{color:#f0c978}
+.mobile #content .block-suggest>h2{font-size:64px;line-height:.85;letter-spacing:-.06em;color:#c52d4b}
+.mobile .block-suggest #q{height:48px;margin:0;padding:0 16px;background:#f6f2e9;color:#090909;border:5px solid #c52d4b;border-radius:0;font:400 16px/1.4 'Space Grotesk'}
+.mobile .block-suggest #q::placeholder{color:#090909;opacity:1}
+.mobile .block-suggest #q:disabled{opacity:.6}
+.mobile #results:not(:empty){margin:12px 0 0;padding:10px;background:#a2845e;border:1px solid #45413c;border-left-width:3px;display:grid;gap:8px}
+.mobile #results:not(:empty)::before{content:"RESULTADOS DA PESQUISA";margin:0;font:700 24px/1.05 'Space Grotesk';letter-spacing:-.045em;color:rgba(27,31,38,.72)}
+.mobile #results .track-result{margin:0;padding:12px 14px;gap:3px;background:#2f2c28;border:1px solid rgba(240,201,120,.5);border-radius:0}
+.mobile #results .search-status{margin:0;color:#1b1f26}
+/* 02 · VOTAR / STYLE WARS */
+.mobile .block-vote,.mobile .block-poll{background:rgba(17,17,17,.9);border-color:#f6f2e9;border-top-color:#f6f2e9}
+.mobile .block-vote::before,.mobile .block-poll::before{color:#f6f2e9}
+.mobile .guest-now{margin:0 0 12px;padding:10px 12px;border:1px solid #f0c978;color:#f0c978;font:400 12px/1.4 'DM Mono';letter-spacing:.04em}
+.mobile .block-vote .track-results{gap:12px;margin:0}
+.mobile .track-result{padding:12px 14px;gap:3px;background:#2f2c28;border:1px solid #45413c;border-radius:0}
+.mobile .block-vote .track-result{background:#2f2c28;border-color:#45413c}
+.mobile .track-result strong{font:500 16px/1.2 'Space Grotesk';letter-spacing:-.01em}
+.mobile .track-result span{font:400 12px/1.4 'DM Mono';letter-spacing:.04em;color:#b7b0a5}
+.mobile #poll-options{gap:12px;margin:0}
+.mobile .option{margin:0;padding:16px 18px;background:#2f2c28;border:1px solid #45413c;border-radius:0;color:#f6f2e9;font:500 16px/1.2 'Space Grotesk';letter-spacing:-.01em;text-transform:none}
+.mobile .option.selected{border:2px solid #f0c978;background:#2f2c28;color:#f6f2e9}
+.mobile .vote-cooldown:not(#aura-status){margin:0 0 12px;padding:10px 12px;background:#c52d4b;border:1px solid rgba(240,201,120,.6);color:#f0c978;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
+/* 03 · AURA */
+.mobile .block-aura{background:rgba(37,211,102,.16);border-color:#25d366;border-top-color:#25d366}
+.mobile .block-aura::before,.mobile .block-poll+.block-aura::before{content:"03 · AURA";color:#25d366}
+.mobile #content .block-aura>h2{color:#25d366}
+.mobile .block-aura input,.mobile .block-aura textarea{margin:0 0 12px;padding:13px 16px;background:rgba(17,17,17,.85);border:1px solid #45413c;border-radius:0;color:#f6f2e9;font:400 16px/1.4 'Space Grotesk'}
+.mobile .block-aura input{height:48px}
+.mobile .block-aura textarea{min-height:110px}
+.mobile .block-aura input::placeholder,.mobile .block-aura textarea::placeholder{color:#b7b0a5}
+.mobile .block-aura #send{margin:0;padding:16px 20px;background:#25d366;color:#111;border-radius:0;font:500 13px/1.2 'DM Mono';letter-spacing:.08em}
+.mobile .block-aura #aura-status{margin:0 0 12px}
+.mobile .block-vote .track-result{margin:0}
+.mobile .option:disabled{opacity:1}
+
+/* ===== Projector M1 — mockup Figma "Projector · M1 Música" (1920×1080 → vw) ===== */
+.room-screen.moment-m1 h1{font-size:min(6.67vw,12vh)}
+.room-screen.moment-m1 h1 em{font-size:1.17em;display:inline-block;line-height:.8}
+.room-screen:is(.moment-m1,.moment-m2) .room-dashboard{grid-template-columns:minmax(0,9fr) minmax(0,5fr)}
+.room-screen.moment-m1 .room-dashboard{gap:1.67vw}
+.room-screen.moment-m1 #primary-panel{padding:.4vh 2.1vw 3vh;gap:1.85vh}
+.room-screen.moment-m1 #primary-panel>small{font-size:clamp(11px,.83vw,16px);letter-spacing:.18em;margin-top:.5vh}
+.room-screen.moment-m1 .room-now{align-items:center;gap:.94vw;padding:1.3vh .94vw;background:rgba(240,201,120,.1);border:1px solid #f0c978;font:500 clamp(16px,1.67vw,32px)/1.2 'Space Grotesk';letter-spacing:-.01em}
+.room-screen.moment-m1 .room-now>small{font:500 clamp(10px,.73vw,14px) 'DM Mono';letter-spacing:.18em;color:#f0c978}
+.room-screen.moment-m1 .room-now em{font-size:.75em;color:#b7b0a5}
+.room-screen.moment-m1 #primary-content{display:flex;flex-direction:column;gap:1.85vh}
+.room-screen.moment-m1 #primary-panel .room-ranking{grid-template-columns:auto minmax(0,1fr);gap:1.15vw;align-items:center}
+.room-screen.moment-m1 #primary-panel .room-ranking>b{font:700 clamp(18px,1.77vw,34px)/1.05 'Space Grotesk';letter-spacing:-.045em;color:#f0c978;min-width:1.2em}
+.room-screen.moment-m1 #primary-panel .room-track-info{gap:.55vh}
+.room-screen.moment-m1 #primary-panel .room-track-line{row-gap:2px;column-gap:1vw;align-items:end}
+.room-screen.moment-m1 #primary-panel .room-track-line strong{font:500 clamp(16px,1.67vw,32px)/1.2 'Space Grotesk';letter-spacing:-.01em}
+.room-screen.moment-m1 #primary-panel .room-track-line span{font:400 clamp(10px,.83vw,16px)/1.4 'DM Mono';letter-spacing:.04em;color:#b7b0a5}
+.room-screen.moment-m1 #primary-panel .room-track-line em{grid-row:2;align-self:end;font:500 clamp(10px,.78vw,15px)/1.3 'DM Mono';letter-spacing:.18em;text-transform:uppercase;color:#f0c978}
+.room-screen.moment-m1 #primary-panel .room-track-bar{height:clamp(4px,.31vw,6px);background:#45413c}
+/* Autocolante do QR redesenhado (541×280 a 1920px) */
+@media(min-width:701px){
+ .room-screen .join-qr.visible{top:5vh!important;right:5vw!important;transform:rotate(2deg);transform-origin:top right;gap:1.25vw;padding:1.15vw 1.15vw 1.15vw 1.56vw;border:3px solid #f0c978;background:rgba(246,242,233,.97);box-shadow:.63vw .78vw 0 rgba(196,46,74,.78)}
+ .room-screen .join-qr-copy{gap:.52vw;width:11.5vw}
+ .room-screen .join-qr-copy small{font:500 1.25vw/1.3 'DM Mono';letter-spacing:.18em;color:#8c6121}
+ .room-screen .join-qr-copy strong{font:700 2.08vw/1.05 'Space Grotesk';letter-spacing:-.045em;color:#111}
+ .room-screen .projector-qr{width:12.5vw;height:12.5vw;padding:.3vw}
+ .room-screen .projector-qr img{width:100%!important;height:100%!important}
+}
+@media(min-width:701px){
+ .room-screen:is(.moment-m1,.moment-m2) .room-header{width:58.3vw;max-width:calc(100% - 34vw)}
+ .room-screen .projector-qr{padding:0;width:12vw;height:12vw}
+ .room-screen .join-qr.visible{top:5vh!important;right:4.8vw!important}
+}
+@media(min-width:701px){.room-screen.moment-m2 h1{font-size:min(6.77vw,12vh);max-width:58.3vw}}
+.room-screen.moment-m2 #primary-panel .room-poll-meta strong{max-height:2.3em}

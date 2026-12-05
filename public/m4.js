@@ -1,5 +1,5 @@
 (() => {
-  const handImage = '/m4-hand.jpg';
+  const handImage = '/m4-hand.webp?v=figma-2';
   let cameraStream = null, torchOn = false;
   let busy = false;
   function stopStream(stream){stream?.getTracks().forEach(t=>t.stop());}
@@ -41,7 +41,7 @@
     const source=content.querySelector('.device-call');
     if(!source||!source.textContent.toUpperCase().includes('LIGHTS')||content.dataset.m4Ready==='1')return;
     content.dataset.m4Ready='1';content.classList.add('m4-content');document.querySelector('.mobile')?.classList.add('m4-mode');
-    content.innerHTML=`<h2 class="m4-headline"><span class="m4-line-one">TURN ON</span><span class="m4-line-two">THE LIGHTS.</span></h2><div class="m4-visual"><img src="${handImage}" alt="Ilustração de uma mão a segurar um telemóvel com a lanterna acesa"></div><p class="m4-instruction">LEVANTA O TELEMÓVEL.<br>ILUMINA A FESTA.</p><button type="button" class="m4-torch-button" aria-pressed="false"><span class="m4-torch-icon" aria-hidden="true">✦</span><span class="m4-button-label">ACENDER A LANTERNA</span></button><p class="m4-status" role="status" aria-live="polite">TOCA PARA ACENDER A LUZ DO TEU TELEMÓVEL.</p>`;
+    content.innerHTML=`<h2 class="m4-headline"><span class="m4-line-one">TURN ON</span><span class="m4-line-two">THE LIGHTS.</span></h2><div class="m4-visual"><img src="${handImage}" alt="Ilustração de uma mão a segurar um telemóvel com a lanterna acesa"></div><p class="m4-instruction">LEVANTA O TELEMÓVEL.<br>ILUMINA A FESTA.</p><button type="button" class="m4-torch-button" aria-pressed="false"><span class="m4-torch-icon" aria-hidden="true">✦</span><span class="m4-button-label">ACENDER A LANTERNA</span></button><p class="m4-status" role="status" aria-live="polite">Toca para acender a luz do teu telemóvel.</p>`;
     const button=content.querySelector('.m4-torch-button'),status=content.querySelector('.m4-status');
     button.addEventListener('click',()=>setTorch(button,status));
   }

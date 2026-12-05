@@ -118,3 +118,30 @@ body:has(.mobile.m4-mode){position:fixed;inset:0;min-height:0;width:100%;height:
 @media(max-height:760px){
  .mobile.m4-mode #content.m4-content .m4-headline{font-size:min(19vw,10.5svh,118px)!important}
 }
+
+/* ===== Telemóvel M3 / M4 / M5 — mockup Figma (390×844): margens 20px, cabeçalho 24px, título 74px ===== */
+.mobile.m3-mode,.mobile.m4-mode{padding-left:20px;padding-right:20px;padding-top:calc(env(safe-area-inset-top) + 24px)}
+.mobile.m3-mode header,.mobile.m4-mode header{height:auto;margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid rgba(240,201,120,.35)}
+.mobile.m3-mode header b,.mobile.m4-mode header b{font-size:24px;letter-spacing:-.045em}
+.mobile.m3-mode header small,.mobile.m4-mode header small{font:500 11px 'DM Mono';letter-spacing:.18em;color:#f0c978}
+.mobile.m3-mode #content.m3-content .m3-headline,.mobile.m4-mode #content.m4-content .m4-headline{font-size:min(19vw,74px,9svh)!important;line-height:.8!important;letter-spacing:-.09em!important;margin:0 0 18px!important;color:#c52d4b}
+.mobile.m3-mode #content.m3-content .m3-visual img,.mobile.m4-mode #content.m4-content .m4-visual img{mix-blend-mode:normal;filter:none}
+.mobile.m3-mode #content.m3-content .m3-instruction,.mobile.m4-mode #content.m4-content .m4-instruction{margin:18px 0;color:#f0c978;font:500 15px/1.3 'DM Mono';letter-spacing:.18em;text-transform:uppercase}
+.mobile.m3-mode #content.m3-content .m3-button,.mobile.m4-mode #content.m4-content .m4-torch-button{min-height:60px;padding:22px 20px;gap:22px;background:#f0c978;color:#111;border:0;border-radius:0;font:500 13px/1.2 'DM Mono';letter-spacing:.08em}
+.mobile.m3-mode #content.m3-content .m3-button-icon,.mobile.m4-mode #content.m4-content .m4-torch-icon{font-size:13px;border:0;padding:0}
+.mobile.m4-mode #content.m4-content .m4-torch-button.is-on{background:#c52d4b;color:#fff}
+.mobile.m4-mode #content.m4-content .m4-status{margin:18px 0 0;color:#b7b0a5;font:400 12px/1.4 'DM Mono';letter-spacing:.04em;text-transform:none}
+/* M5: QR 300px com moldura dourada de 6px, texto 20px */
+.mobile.m3-mode #content.m5-content{grid-template-rows:auto minmax(0,1fr) auto;align-content:start}
+.mobile.m3-mode #content.m5-content .m3-headline{margin:34px 0 52px!important}
+.mobile.m3-mode #content.m5-content .m5-qr-wrap{height:auto;align-items:flex-start}
+.mobile.m3-mode #content.m5-content .m5-qr{width:min(300px,77vw,42svh);height:auto;max-height:none;padding:6px;background:#fff;border:6px solid #f0c978;box-shadow:none}
+.mobile.m3-mode #content.m5-content .m3-instruction{margin:52px 0 0;font-size:min(20px,4.8vw);letter-spacing:.18em;line-height:1.3}
+.mobile.m3-mode #content.m5-content .m3-instruction em{font-style:italic}
+@media(max-height:760px){
+ .mobile.m3-mode #content.m5-content .m3-headline{margin:12px 0 28px!important}
+ .mobile.m3-mode #content.m5-content .m3-instruction{margin-top:28px}
+ .mobile.m3-mode #content.m3-content .m3-instruction,.mobile.m4-mode #content.m4-content .m4-instruction{margin:10px 0;font-size:13px}
+ .mobile.m4-mode #content.m4-content .m4-status{margin-top:8px}
+}
+.mobile.m3-mode #content.m5-content{grid-template-rows:auto auto auto}
