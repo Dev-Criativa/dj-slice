@@ -115,7 +115,7 @@ async function draw() {
     const moment = d.event.activeMoment;
     const content = document.querySelector('#content');
     // Marca grande no cabeçalho; o título da página diz o momento.
-    document.querySelector('#title').textContent = ({m1: 'Música', m2: 'Style Wars'})[d.event.activeMoment] || d.event.title;
+    document.querySelector('#title').textContent = ({m1: 'O que toca a seguir?', m2: 'Style Wars'})[d.event.activeMoment] || d.event.title;
     document.querySelector('#event-brand').textContent = d.event.title;
     document.title = d.event.title;
     // Uma linha que diz o que se pode fazer agora (muda com o momento).
