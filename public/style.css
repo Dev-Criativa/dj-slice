@@ -756,3 +756,4 @@ button.active{outline-color:var(--acid)}
 @keyframes aura-pulse{50%{opacity:.6}}
 @keyframes aura-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.mobile #aura-status.aura-sending,.mobile #aura-status.aura-sending::after{animation:none}}
+.mobile .vote-cooldown{white-space:pre-line}

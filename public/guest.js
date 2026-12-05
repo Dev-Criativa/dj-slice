@@ -27,7 +27,7 @@ function renderMusicStatus(voting) {
   const status = document.querySelector('#music-vote-status');
   if (!status) return;
   const wait = Number(voting?.musicRetryAfterSeconds) || 0;
-  if (wait > 0) setCountdown(status, wait, 'O TEU VOTO JÁ FOI REGISTADO. PODES SUGERIR OU VOTAR DE NOVO EM {t}.');
+  if (wait > 0) setCountdown(status, wait, 'O TEU VOTO FOI REGISTADO.\nVOLTA DAQUI A {t}.');
   else { delete status.dataset.until; status.textContent = ''; }
   status.hidden = !(wait > 0);
   const input = document.querySelector('#q');
@@ -48,7 +48,7 @@ function renderPoll(poll, voting) {
   const items = [...(poll?.options || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
   const remaining = Number(voting?.styleWarsRetryAfterSeconds) || 0;
   const myOption = voting?.myStyleWarsOptionId == null ? null : String(voting.myStyleWarsOptionId);
-  options.innerHTML = (remaining > 0 ? countdownHtml(remaining, 'O TEU VOTO JÁ FOI REGISTADO. VOLTA A TENTAR EM {t}.') : '') + (items.length
+  options.innerHTML = (remaining > 0 ? countdownHtml(remaining, 'O TEU VOTO FOI REGISTADO.\nVOLTA DAQUI A {t}.') : '') + (items.length
     ? items.map(option => {
         const selected = myOption === String(option.id);
         return '<button class="option' + (selected ? ' selected' : '') + '" data-id="' + esc(option.id) + '"' + (remaining > 0 ? ' disabled' : '') + '>' + esc(option.label) + (selected ? ' ✓' : '') + '</button>';
