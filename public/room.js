@@ -5,8 +5,8 @@ const guestUrl=new URL('/guest',location.origin);guestUrl.searchParams.set('even
 let qrReady=false;
 function setupProjectorQR(){const box=el('projector-qr');if(!box||qrReady||!window.QRCode)return;if(!box.childElementCount){new QRCode(box,{text:guestUrl.href,width:116,height:116,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}qrReady=true;}
 
-function renderMessages(messages){
-  const list=(messages||[]).slice(0,4);
+function renderMessages(messages,max=4){
+  const list=(messages||[]).slice(0,max);
   el('messages-content').innerHTML=list.length
     ? list.map(message=>`<div class="room-message">“${esc(message.body)}”<span>— ${esc(message.guest_name||'')}</span></div>`).join('')
     : '<p class="room-empty">As mensagens do público aparecem aqui.</p>';
@@ -67,6 +67,8 @@ async function draw(){
     // M5 = QR grande de entrada
     const big=el('big-qr');if(big){big.hidden=moment!=='m5';if(moment==='m5'&&!big.childElementCount&&window.QRCode)new QRCode(big,{text:guestUrl.href,width:720,height:720,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
     document.querySelector('.room-screen').classList.toggle('moment-qr',moment==='m5');
+    document.querySelector('.room-screen').classList.toggle('moment-m2',moment==='m2');
+    document.querySelector('.room-screen').classList.toggle('moment-m1',moment==='m1');
     document.querySelector('.room-screen').classList.toggle('moment-call',moment==='m3'||moment==='m4'||moment==='m5'||!moment);
     el('event-brand').textContent='PEDE & FATIA';
     document.title='PEDE & FATIA — Projecção';
@@ -79,13 +81,13 @@ async function draw(){
       el('headline').innerHTML='O que toca<br><em>a seguir?</em>';
       el('body').textContent='Sugere uma música. Vota. Faz parte da festa.';
       renderTracks(data.tracks);
-      renderMessages(data.messages);
+      renderMessages(data.messages,5);
     }else if(moment==='m2'){
       const pollQuestion=String(data.poll?.question||'SONG WARS');
-      el('headline').innerHTML=esc(pollQuestion).replace(/\s+(ESTA)\b/i,'<br>$1');
-      el('body').textContent='Vota no teu lado. Os resultados aparecem em directo.';
+      el('headline').innerHTML=esc(pollQuestion).replace(/\s+(ESTA\b.*)$/i,'<br><em>$1</em>');
+      el('body').textContent='Vota! Os resultados aparecem em directo.';
       renderPoll(data.poll);
-      renderMessages(data.messages);
+      renderMessages(data.messages,5);
     }else if(moment==='m3'){
       el('headline').innerHTML='MIDNIGHT<br><em>SLICE.</em>';
       el('body').textContent='A PIZZA ESTÁ SERVIDA. VAI BUSCAR A TUA FATIA.';
