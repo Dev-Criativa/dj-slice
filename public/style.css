@@ -750,3 +750,9 @@ button.active{outline-color:var(--acid)}
 .mobile #aura-status.aura-no{background:#c52d4b;border:1px solid rgba(240,201,120,.6);color:#f0c978}
 /* Aura de volta (desbanido): azul vivo com letras douradas */
 .mobile #aura-status.aura-back{white-space:pre-line;padding:10px 12px;background:linear-gradient(120deg,#0a1650 0%,#0d1c66 55%,#2a1478 100%);border:1px solid #6a5cff;box-shadow:inset 3px 0 0 #6a5cff;color:#f0c978;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
+/* Farma Aura: a enviar (enquanto o pedido está em curso) */
+.mobile #aura-status.aura-sending{padding:10px 12px;border:1px solid rgba(37,211,102,.6);background:rgba(37,211,102,.12);color:#25d366;font:500 12px/1.45 'DM Mono';letter-spacing:.12em;animation:aura-pulse 1s ease-in-out infinite}
+.mobile #aura-status.aura-sending::after{content:"";display:inline-block;width:.9em;height:.9em;margin-left:.6em;vertical-align:-.12em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:aura-spin .7s linear infinite}
+@keyframes aura-pulse{50%{opacity:.6}}
+@keyframes aura-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mobile #aura-status.aura-sending,.mobile #aura-status.aura-sending::after{animation:none}}

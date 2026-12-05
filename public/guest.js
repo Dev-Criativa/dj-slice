@@ -90,6 +90,7 @@ function bindM3Modal(content) {
 
 async function draw() {
   try {
+    const epoch = auraEpoch;
     const myMsg = auraMessageId();
     const d = await api('state' + (myMsg ? '?msg=' + myMsg : ''));
     window.__nowPlaying = d.nowPlaying || null;
@@ -104,7 +105,7 @@ async function draw() {
     if (moment === renderedMoment) {
       if (moment === 'm2') renderPoll(d.poll, d.voting);
       if (moment === 'm1') { renderMusicStatus(d.voting); renderTopTracks(d.tracks, d.voting); }
-      if (moment === 'm1' || moment === 'm2') renderAura(d.myMessage, d.banned, d.unbanned);
+      if (moment === 'm1' || moment === 'm2') (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned));
       return;
     }
     renderedMoment = moment;
@@ -123,13 +124,13 @@ async function draw() {
       renderTopTracks(d.tracks, d.voting);
       bindTrackSearch();
       bindMessage();
-      renderAura(d.myMessage, d.banned, d.unbanned);
+      (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned));
     } else if (moment === 'm2') {
       content.innerHTML = '<section class="guest-block block-poll"><h2 id="poll-question">Vota no estilo de música que queres ouvir.</h2><div id="poll-options"></div></section>'
         + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
       renderPoll(d.poll, d.voting);
       bindMessage();
-      renderAura(d.myMessage, d.banned, d.unbanned);
+      (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned));
     } else if (moment === 'm3') {
       content.classList.add('m3-content');
       document.querySelector('.mobile')?.classList.add('m3-mode');
@@ -220,6 +221,8 @@ const AURA_TEXT = {
   published: 'A TUA AURA FOI FARMADA. TODOS VÃO SABER!!'
 };
 let auraNotice = '', auraBanned = false, auraUnbanned = false;
+// auraSending: pedido de envio em curso. auraEpoch: muda a cada envio, para ignorar estados pedidos antes dele.
+let auraSending = false, auraEpoch = 0;
 function renderAura(myMessage, banned, unbanned) {
   const status = document.querySelector('#aura-status');
   if (!status) return;
@@ -230,6 +233,7 @@ function renderAura(myMessage, banned, unbanned) {
   const locked = st === 'pending' || auraBanned;
   const unban = !auraBanned && auraUnbanned && st !== 'pending';
   const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : unban ? 'A TUA AURA VOLTOU !\nFOSTE DESBANIDO.' : (AURA_TEXT[st] || auraNotice);
+  status.classList.remove('aura-sending');
   status.textContent = text;
   status.hidden = !text;
   status.classList.toggle('aura-ok', st === 'published');
@@ -240,6 +244,15 @@ function renderAura(myMessage, banned, unbanned) {
   if (auraBanned) status.classList.remove('aura-ok');
   ['#name', '#msg', '#send'].forEach(sel => { const el = document.querySelector(sel); if (el) el.disabled = locked; });
 }
+function showAuraSending(on) {
+  const status = document.querySelector('#aura-status'), send = document.querySelector('#send');
+  if (!status) return;
+  status.className = 'vote-cooldown' + (on ? ' aura-sending' : '');
+  status.textContent = 'A ENVIAR A TUA AURA…';
+  status.hidden = false;
+  if (send) send.textContent = on ? 'A ENVIAR…' : 'ENVIAR PARA APROVAÇÃO';
+  ['#name', '#msg', '#send'].forEach(sel => { const el = document.querySelector(sel); if (el) el.disabled = true; });
+}
 function bindMessage() {
   const send = document.querySelector('#send');
   try { const saved = localStorage.getItem('ee-name'); if (saved) document.querySelector('#name').value = saved; } catch {}
@@ -248,16 +261,23 @@ function bindMessage() {
     const message = document.querySelector('#msg').value.trim();
     if (!message) { auraNotice = 'ESCREVE UMA MENSAGEM PRIMEIRO.'; renderAura(null); return; }
     send.disabled = true;
+    auraSending = true; auraEpoch++;
+    showAuraSending(true);
     try {
       const r = await api('message', {method:'POST', body:JSON.stringify({name, message})});
+      auraSending = false; auraEpoch++;
       try { if (r.id) localStorage.setItem(AURA_KEY, String(r.id)); if (name) localStorage.setItem('ee-name', name); } catch {}
       document.querySelector('#msg').value = '';
       auraNotice = '';
       auraUnbanned = false;
+      document.querySelector('#send').textContent = 'ENVIAR PARA APROVAÇÃO';
       renderAura({id: r.id, status: 'pending'});
     } catch (error) {
+      auraSending = false; auraEpoch++;
+      document.querySelector('#send').textContent = 'ENVIAR PARA APROVAÇÃO';
       if (error.code === 'BANNED') { renderAura(null, true); return; }
       auraNotice = String(error.message || 'NÃO FOI POSSÍVEL ENVIAR.').toUpperCase();
+      document.querySelector('#send').textContent = 'ENVIAR PARA APROVAÇÃO';
       renderAura(null);
       send.disabled = false;
     }
