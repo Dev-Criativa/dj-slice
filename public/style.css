@@ -762,5 +762,12 @@ button.active{outline-color:var(--acid)}
 .mobile header b{font-size:clamp(34px,11.5vw,54px);line-height:.85;letter-spacing:-.06em}
 .mobile header small{padding-bottom:.35em}
 .mobile #title{font-size:24px;line-height:1.05;letter-spacing:-.045em;margin:0 0 8px}
+/* Farma Aura no projector: só o texto da mensagem é cortado (3 linhas); o nome fica sempre visível por baixo.
+   Antes o nome estava dentro da caixa cortada e desaparecia. */
+.room-screen .room-message{display:block;-webkit-line-clamp:unset;overflow:visible}
+.room-screen .room-message-text{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.room-screen .room-message>span{display:block}
+.room-screen .room-message-text{color:var(--fg)}
+.room-screen .room-message[hidden]{display:none}
 /* Style Wars: "PODES VOTAR DE NOVO DAQUI A 5 MIN." numa só linha (letra ajustada à largura do telemóvel) */
 .mobile .block-poll .vote-cooldown:not(#aura-status){font-size:min(20px,calc(6.1vw - 6.5px))}

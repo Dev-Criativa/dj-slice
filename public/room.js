@@ -8,9 +8,21 @@ function setupProjectorQR(){const box=el('projector-qr');if(!box||qrReady||!wind
 function renderMessages(messages,max=4){
   const list=(messages||[]).slice(0,max);
   el('messages-content').innerHTML=list.length
-    ? list.map(message=>`<div class="room-message">“${esc(message.body)}”<span>— ${esc(message.guest_name||'')}</span></div>`).join('')
+    ? list.map(message=>`<div class="room-message"><p class="room-message-text">“${esc(message.body)}”</p><span>— ${esc(message.guest_name||'Guest')}</span></div>`).join('')
     : '<p class="room-empty">As mensagens do público aparecem aqui.</p>';
+  requestAnimationFrame(fitMessages);
 }
+// Mostra só as mensagens que cabem inteiras (texto + nome) no painel.
+function fitMessages(){
+  const panel=el('messages-panel');if(!panel)return;
+  const rows=[...panel.querySelectorAll('.room-message')];
+  rows.forEach(row=>row.hidden=false);
+  const limit=panel.getBoundingClientRect().bottom-parseFloat(getComputedStyle(panel).paddingBottom||0)+1;
+  let cut=false;
+  rows.forEach((row,i)=>{if(i>0&&(cut||row.getBoundingClientRect().bottom>limit)){cut=true;row.hidden=true;}});
+}
+window.addEventListener('resize',fitMessages);
+document.fonts?.ready.then(fitMessages);
 
 function renderTracks(tracks){
   const all=(tracks||[]);
