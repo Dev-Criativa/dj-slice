@@ -142,9 +142,12 @@ async function state(env,e,key,msgId=0){
   poll?env.DB.prepare("SELECT option_id FROM poll_votes WHERE poll_id=? AND voter_key=?").bind(poll.id,key).first():Promise.resolve(null)
  ]);
  const banned=await isBanned(env,e.id,key);
+ // Desbanido: ban levantado e ainda não enviou nenhuma mensagem depois disso.
+ let unbanned=false;
+ if(!banned&&key){try{unbanned=!!(await env.DB.prepare("SELECT 1 AS u FROM unbans u WHERE u.event_id=? AND u.voter_key=? AND NOT EXISTS(SELECT 1 FROM messages m WHERE m.event_id=u.event_id AND m.voter_key=u.voter_key AND m.created_at>=u.created_at)").bind(e.id,key).first())}catch{}}
  const playing=await nowPlaying(env,e.id);
  const mine=msgId>0?await env.DB.prepare("SELECT id,status FROM messages WHERE id=? AND event_id=?").bind(msgId,e.id).first():null;
- return {event:{code:e.code,title:env.EVENT_TITLE||e.title,activeMoment:e.active_moment,momentSince:e.moment_since?String(e.moment_since).replace(" ","T")+"Z":null},messages:msgs.results,tracks:tracks.results,poll:poll?{...poll,options:opts.results}:null,voting:{styleWarsRetryAfterSeconds:styleCooldown,musicRetryAfterSeconds:musicCooldown,myStyleWarsOptionId:myVote?.option_id??null},nowPlaying:playing,banned,myMessage:msgId>0?(mine?{id:mine.id,status:mine.status}:{id:msgId,status:'deleted'}):null};
+ return {event:{code:e.code,title:env.EVENT_TITLE||e.title,activeMoment:e.active_moment,momentSince:e.moment_since?String(e.moment_since).replace(" ","T")+"Z":null},messages:msgs.results,tracks:tracks.results,poll:poll?{...poll,options:opts.results}:null,voting:{styleWarsRetryAfterSeconds:styleCooldown,musicRetryAfterSeconds:musicCooldown,myStyleWarsOptionId:myVote?.option_id??null},nowPlaying:playing,banned,unbanned,myMessage:msgId>0?(mine?{id:mine.id,status:mine.status}:{id:msgId,status:'deleted'}):null};
 }
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
@@ -346,7 +349,9 @@ export default {async fetch(req,env,ctx){
    const key=decodeURIComponent(a.slice(4));
    if(!key)return J({error:"Ban inválido"},400);
    const r=await env.DB.prepare("DELETE FROM bans WHERE event_id=? AND voter_key=?").bind(e.id,key).run();
-   return r.meta.changes?J({ok:true}):J({error:"Ban não encontrado"},404);
+   if(!r.meta.changes)return J({error:"Ban não encontrado"},404);
+   try{await env.DB.prepare("INSERT OR REPLACE INTO unbans(event_id,voter_key,created_at) VALUES(?,?,CURRENT_TIMESTAMP)").bind(e.id,key).run()}catch{}
+   return J({ok:true});
  }
  if(a.startsWith("message/")&&req.method==="DELETE"){
    const id=Number(a.split("/")[1]);

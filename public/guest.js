@@ -104,7 +104,7 @@ async function draw() {
     if (moment === renderedMoment) {
       if (moment === 'm2') renderPoll(d.poll, d.voting);
       if (moment === 'm1') { renderMusicStatus(d.voting); renderTopTracks(d.tracks, d.voting); }
-      if (moment === 'm1' || moment === 'm2') renderAura(d.myMessage, d.banned);
+      if (moment === 'm1' || moment === 'm2') renderAura(d.myMessage, d.banned, d.unbanned);
       return;
     }
     renderedMoment = moment;
@@ -123,13 +123,13 @@ async function draw() {
       renderTopTracks(d.tracks, d.voting);
       bindTrackSearch();
       bindMessage();
-      renderAura(d.myMessage, d.banned);
+      renderAura(d.myMessage, d.banned, d.unbanned);
     } else if (moment === 'm2') {
       content.innerHTML = '<section class="guest-block block-poll"><h2 id="poll-question">Vota no estilo de música que queres ouvir.</h2><div id="poll-options"></div></section>'
         + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
       renderPoll(d.poll, d.voting);
       bindMessage();
-      renderAura(d.myMessage, d.banned);
+      renderAura(d.myMessage, d.banned, d.unbanned);
     } else if (moment === 'm3') {
       content.classList.add('m3-content');
       document.querySelector('.mobile')?.classList.add('m3-mode');
@@ -220,23 +220,15 @@ const AURA_TEXT = {
   published: 'A TUA AURA FOI FARMADA. TODOS VÃO SABER!!'
 };
 let auraNotice = '', auraBanned = false, auraUnbanned = false;
-const UNBAN_KEY = 'ee-aura-ban-' + CODE;
-function renderAura(myMessage, banned) {
+function renderAura(myMessage, banned, unbanned) {
   const status = document.querySelector('#aura-status');
   if (!status) return;
   const st = myMessage?.status;
   if (st === 'deleted') { try { localStorage.removeItem(AURA_KEY); } catch {} }
-  if (banned !== undefined) {
-    auraBanned = !!banned;
-    // Lembra-se do ban (mesmo com a página recarregada) para avisar quando for levantado.
-    try {
-      if (auraBanned) { localStorage.setItem(UNBAN_KEY, 'banned'); auraUnbanned = false; }
-      else if (localStorage.getItem(UNBAN_KEY) === 'banned') { localStorage.setItem(UNBAN_KEY, 'unbanned'); auraUnbanned = true; }
-      else if (localStorage.getItem(UNBAN_KEY) === 'unbanned') auraUnbanned = true;
-    } catch {}
-  }
+  if (banned !== undefined) auraBanned = !!banned;
+  if (unbanned !== undefined) auraUnbanned = !!unbanned && !auraBanned;
   const locked = st === 'pending' || auraBanned;
-  const unban = !auraBanned && auraUnbanned && st !== 'pending' && st !== 'published';
+  const unban = !auraBanned && auraUnbanned && st !== 'pending';
   const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : unban ? 'A TUA AURA VOLTOU !\nFOSTE DESBANIDO.' : (AURA_TEXT[st] || auraNotice);
   status.textContent = text;
   status.hidden = !text;
@@ -261,7 +253,7 @@ function bindMessage() {
       try { if (r.id) localStorage.setItem(AURA_KEY, String(r.id)); if (name) localStorage.setItem('ee-name', name); } catch {}
       document.querySelector('#msg').value = '';
       auraNotice = '';
-      auraUnbanned = false; try { localStorage.removeItem(UNBAN_KEY); } catch {}
+      auraUnbanned = false;
       renderAura({id: r.id, status: 'pending'});
     } catch (error) {
       if (error.code === 'BANNED') { renderAura(null, true); return; }
