@@ -1,22 +1,41 @@
 let renderedMoment = null;
 
-function voteMessage(seconds) {
-  if (!(Number(seconds) > 0)) return '';
-  const mins = Math.max(1, Math.ceil(Number(seconds) / 60));
-  return 'O TEU VOTO JÁ FOI REGISTADO. VOLTA A TENTAR EM ' + mins + ' MIN.';
+// Contagens decrescentes: elementos com data-until (hora em ms) e data-tpl ("... {t} ...").
+// Acima de 1 minuto mostra minutos; abaixo, os segundos que faltam.
+function waitText(seconds) { return seconds >= 60 ? Math.round(seconds / 60) + ' MIN' : seconds + ' S'; }
+function paintCountdown(el) {
+  const left = Math.max(0, Math.ceil((Number(el.dataset.until) - Date.now()) / 1000));
+  el.textContent = el.dataset.tpl.replace('{t}', waitText(left));
+  return left;
 }
+function setCountdown(el, seconds, tpl) {
+  el.dataset.until = String(Date.now() + seconds * 1000);
+  el.dataset.tpl = tpl;
+  el.setAttribute('aria-live', 'off');
+  paintCountdown(el);
+}
+function countdownHtml(seconds, tpl) {
+  return '<p class="vote-cooldown" role="status" aria-live="off" data-until="' + (Date.now() + seconds * 1000) + '" data-tpl="' + esc(tpl) + '">' + esc(tpl.replace('{t}', waitText(seconds))) + '</p>';
+}
+setInterval(() => {
+  let ended = false;
+  document.querySelectorAll('[data-until]').forEach(el => { if (paintCountdown(el) === 0) { delete el.dataset.until; ended = true; } });
+  if (ended) draw();
+}, 1000);
+
 function renderMusicStatus(voting) {
   const status = document.querySelector('#music-vote-status');
   if (!status) return;
   const wait = Number(voting?.musicRetryAfterSeconds) || 0;
-  status.textContent = wait > 0 ? 'O TEU VOTO JÁ FOI REGISTADO. PODES SUGERIR OU VOTAR DE NOVO EM ' + Math.max(1, Math.ceil(wait / 60)) + ' MIN.' : '';
-  status.hidden = !status.textContent;
+  if (wait > 0) setCountdown(status, wait, 'ESCOLHA REGISTADA!\nPODES VOTAR OU SUGERIR\nDE NOVO DAQUI A {t}.');
+  else { delete status.dataset.until; status.textContent = ''; }
+  status.hidden = !(wait > 0);
   const input = document.querySelector('#q');
   if (input) {
     const locked = wait > 0;
     if (input.disabled !== locked) {
       input.disabled = locked;
-      input.placeholder = locked ? 'Pesquisa disponível quando o tempo acabar' : 'Pesquisa aqui por música ou artista';
+      input.placeholder = locked ? 'Aguarda o fim da contagem' : 'Pesquisa aqui por música ou artista';
       document.querySelectorAll('#results button, #suggestions button').forEach(b => { if (!b.classList.contains('selected')) b.disabled = locked; });
     }
   }
@@ -29,8 +48,7 @@ function renderPoll(poll, voting) {
   const items = [...(poll?.options || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
   const remaining = Number(voting?.styleWarsRetryAfterSeconds) || 0;
   const myOption = voting?.myStyleWarsOptionId == null ? null : String(voting.myStyleWarsOptionId);
-  const notice = voteMessage(remaining);
-  options.innerHTML = (notice ? '<p class="vote-cooldown" role="status">' + esc(notice) + '</p>' : '') + (items.length
+  options.innerHTML = (remaining > 0 ? countdownHtml(remaining, 'ESCOLHA REGISTADA!\nPODES VOTAR DE NOVO DAQUI A {t}.') : '') + (items.length
     ? items.map(option => {
         const selected = myOption === String(option.id);
         return '<button class="option' + (selected ? ' selected' : '') + '" data-id="' + esc(option.id) + '"' + (remaining > 0 ? ' disabled' : '') + '>' + esc(option.label) + (selected ? ' ✓' : '') + '</button>';
@@ -96,16 +114,18 @@ async function draw() {
     window.__nowPlaying = d.nowPlaying || null;
     const moment = d.event.activeMoment;
     const content = document.querySelector('#content');
-    document.querySelector('#title').textContent = d.event.title;
+    // Marca grande no cabeçalho; o título da página diz o momento.
+    document.querySelector('#title').textContent = ({m1: 'O que toca a seguir?', m2: 'Style Wars'})[d.event.activeMoment] || d.event.title;
     document.querySelector('#event-brand').textContent = d.event.title;
     document.title = d.event.title;
-    document.querySelector('#intro').textContent = 'A experiência acompanha o momento da festa.';
+    // Uma linha que diz o que se pode fazer agora (muda com o momento).
+    document.querySelector('#intro').textContent = ({m1: 'Sugere, vota e farma a tua aura.', m2: 'Escolhe o estilo e farma a tua aura.'})[d.event.activeMoment] || '';
 
     // Mantém a interface e os campos intactos; actualiza os dados dinâmicos da poll.
     if (moment === renderedMoment) {
       if (moment === 'm2') renderPoll(d.poll, d.voting);
       if (moment === 'm1') { renderMusicStatus(d.voting); renderTopTracks(d.tracks, d.voting); }
-      if (moment === 'm1' || moment === 'm2') (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned));
+      if (moment === 'm1' || moment === 'm2') (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned, d.voting?.messageRetryAfterSeconds));
       return;
     }
     renderedMoment = moment;
@@ -119,18 +139,18 @@ async function draw() {
     if (moment === 'm1') {
       content.innerHTML = '<section class="guest-block block-suggest"><h2>Sugere<br>uma<br>música</h2><p id="music-vote-status" class="vote-cooldown" role="status" hidden></p><div class="track-search"><input id="q" autocomplete="off" placeholder="Pesquisa aqui por música ou artista"><div id="suggestions" class="track-suggestions"></div><div id="results" class="track-results"></div></div></section>'
         + '<section class="guest-block block-vote"><h2>Vota nas que já estão na lista</h2><p id="guest-now" class="guest-now" hidden></p><div id="top-tracks" class="track-results"></div></section>'
-        + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
+        + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><p id="aura-wait" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
       renderMusicStatus(d.voting);
       renderTopTracks(d.tracks, d.voting);
       bindTrackSearch();
       bindMessage();
-      (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned));
+      (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned, d.voting?.messageRetryAfterSeconds));
     } else if (moment === 'm2') {
       content.innerHTML = '<section class="guest-block block-poll"><h2 id="poll-question">Vota no estilo de música que queres ouvir.</h2><div id="poll-options"></div></section>'
-        + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
+        + '<section class="guest-block block-aura"><h2>Farma a tua aura</h2><p id="aura-status" class="vote-cooldown" role="status" hidden></p><p id="aura-wait" class="vote-cooldown" role="status" hidden></p><input id="name" placeholder="O teu nome"><textarea id="msg" placeholder="Escreve uma mensagem"></textarea><button id="send">ENVIAR PARA APROVAÇÃO</button></section>';
       renderPoll(d.poll, d.voting);
       bindMessage();
-      (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned));
+      (!auraSending && epoch === auraEpoch && renderAura(d.myMessage, d.banned, d.unbanned, d.voting?.messageRetryAfterSeconds));
     } else if (moment === 'm3') {
       content.classList.add('m3-content');
       document.querySelector('.mobile')?.classList.add('m3-mode');
@@ -222,15 +242,23 @@ const AURA_TEXT = {
 };
 let auraNotice = '', auraBanned = false, auraUnbanned = false;
 // auraSending: pedido de envio em curso. auraEpoch: muda a cada envio, para ignorar estados pedidos antes dele.
-let auraSending = false, auraEpoch = 0;
-function renderAura(myMessage, banned, unbanned) {
+let auraSending = false, auraEpoch = 0, auraWaitUntil = 0;
+function renderAura(myMessage, banned, unbanned, wait) {
   const status = document.querySelector('#aura-status');
   if (!status) return;
   const st = myMessage?.status;
   if (st === 'deleted') { try { localStorage.removeItem(AURA_KEY); } catch {} }
   if (banned !== undefined) auraBanned = !!banned;
   if (unbanned !== undefined) auraUnbanned = !!unbanned && !auraBanned;
-  const locked = st === 'pending' || auraBanned;
+  if (wait !== undefined) auraWaitUntil = wait > 0 ? Date.now() + wait * 1000 : 0;
+  const waitLeft = Math.max(0, Math.ceil((auraWaitUntil - Date.now()) / 1000));
+  const waitEl = document.querySelector('#aura-wait');
+  if (waitEl) {
+    const show = waitLeft > 0 && !auraBanned;
+    if (show) setCountdown(waitEl, waitLeft, 'PODES ENVIAR OUTRA MENSAGEM DAQUI A {t}.'); else delete waitEl.dataset.until;
+    waitEl.hidden = !show;
+  }
+  const locked = st === 'pending' || auraBanned || waitLeft > 0;
   const unban = !auraBanned && auraUnbanned && st !== 'pending';
   const text = auraBanned ? 'FARMASTE TUDO MENOS AURA! FOSTE BANID@!' : unban ? 'A TUA AURA VOLTOU !\nFOSTE DESBANIDO.' : (AURA_TEXT[st] || auraNotice);
   status.classList.remove('aura-sending');
@@ -271,11 +299,12 @@ function bindMessage() {
       auraNotice = '';
       auraUnbanned = false;
       document.querySelector('#send').textContent = 'ENVIAR PARA APROVAÇÃO';
-      renderAura({id: r.id, status: 'pending'});
+      renderAura({id: r.id, status: 'pending'}, undefined, undefined, Number(r.waitSeconds) || 0);
     } catch (error) {
       auraSending = false; auraEpoch++;
       document.querySelector('#send').textContent = 'ENVIAR PARA APROVAÇÃO';
       if (error.code === 'BANNED') { renderAura(null, true); return; }
+      if (error.code === 'MESSAGE_COOLDOWN') { auraNotice = ''; renderAura(null, undefined, undefined, Number(error.retryAfterSeconds) || 60); return; }
       auraNotice = String(error.message || 'NÃO FOI POSSÍVEL ENVIAR.').toUpperCase();
       document.querySelector('#send').textContent = 'ENVIAR PARA APROVAÇÃO';
       renderAura(null);
