@@ -117,7 +117,8 @@ async function draw() {
     document.querySelector('#title').textContent = d.event.title;
     document.querySelector('#event-brand').textContent = d.event.title;
     document.title = d.event.title;
-    document.querySelector('#intro').textContent = 'A experiência acompanha o momento da festa.';
+    // Uma linha que diz o que se pode fazer agora (muda com o momento).
+    document.querySelector('#intro').textContent = ({m1: 'Sugere, vota e farma a tua aura.', m2: 'Escolhe o estilo e farma a tua aura.'})[d.event.activeMoment] || '';
 
     // Mantém a interface e os campos intactos; actualiza os dados dinâmicos da poll.
     if (moment === renderedMoment) {
