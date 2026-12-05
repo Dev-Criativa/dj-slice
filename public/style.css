@@ -744,3 +744,7 @@ button.active{outline-color:var(--acid)}
 }
 @media(min-width:701px){.room-screen.moment-m2 h1{font-size:min(6.77vw,12vh);max-width:58.3vw}}
 .room-screen.moment-m2 #primary-panel .room-poll-meta strong{max-height:2.3em}
+/* Avisos do Farma Aura: "à espera" fica como estava; "farmada" maior (mesmas cores);
+   "negada" e "banid@" com o mesmo esquema do aviso de restrição de voto */
+.mobile #aura-status.aura-ok,.mobile #aura-status.aura-no{padding:10px 12px;font:700 20px/1.05 'Space Grotesk';letter-spacing:-.045em;text-transform:uppercase}
+.mobile #aura-status.aura-no{background:#c52d4b;border:1px solid rgba(240,201,120,.6);color:#f0c978}
